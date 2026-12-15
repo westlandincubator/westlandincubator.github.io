@@ -542,12 +542,12 @@ function handoffURL(spec){
 function sendPanel(spec){
   const url = handoffURL(spec);
   const action = url
-    ? `<p class="note" style="font-size:15px">This opens a short City of Westland form with your answers already filled in. Add your name and email there, then submit. An advisor reviews every report before it is emailed to you. It is free.</p>
+    ? `<p class="note" style="font-size:15px">Get a written report, reviewed by an advisor and emailed to you, free. Your answers are already filled in on the next page. Add your name and email, then submit.</p>
        <div><a class="btn" style="display:inline-block;text-decoration:none" href="${esc(url)}" target="_blank" rel="noopener">Send to an advisor</a> <button class="btn ghost small" id="againBtn" style="margin-left:6px">Start over</button></div>
        <p class="note">Your name and email are never put in the link. You type them on the City form.${apptURL('Assessment request') ? ` Prefer to talk it through? <a href="${esc(apptURL('Assessment request'))}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">Request an appointment</a>.` : ''}</p>`
     : `<p class="note" style="font-size:15px">An advisor reviews every report before it is emailed to you. It is free.</p>
        <div><button class="btn" id="sendBtn">Send to an advisor</button> <button class="btn ghost small" id="againBtn" style="margin-left:6px">Start over</button></div><div id="sendMsg"></div>`;
-  return `<section class="card send"><h3 style="font-size:1.2rem">Want this as a written report?</h3>${action}</section>`;
+  return `<section class="card send"><h3 style="font-size:1.2rem">Last step: send this to Westland</h3>${action}</section>`;
 }
 function wireSend(spec, result){
   $('#againBtn').onclick = () => { store(state.tool, null); go(state.tool); };
@@ -563,8 +563,8 @@ function renderResults(){
       <div class="rows">${result.sections.map((s, i) => `<div class="srow"><div class="n">${esc(s.name)}</div><div class="lvl"><span class="chip">${esc(s.level)}</span></div>
         <div class="bar" role="img" aria-label="${s.pct} percent"><i style="width:${s.pct}%;background:${STAR[i % 5]}"></i></div><div class="p">${s.points}/${s.max_points}</div></div>`).join('')}</div>
     </section>
-    <h2 class="h2">Your next steps</h2>${recsHTML(recs)}
     ${sendPanel(spec)}
+    <h2 class="h2">Your next steps</h2>${recsHTML(recs)}
     <p class="note" style="margin-top:14px"><button class="btn ghost small" id="reviewBtn">Change an answer</button></p>`;
   wireSend(spec, result);
   $('#reviewBtn').onclick = () => { state.done = false; state.step = 0; save(); renderAssessment(); };
@@ -682,7 +682,7 @@ function drawResults(){
     : `<span><small>Lowest cash point &middot; risk ${esc(rating.label)}</small><b>${money(f.lowest_cash)}</b></span><span class="see">See details</span>`;
   mini.onclick = () => out.scrollIntoView({behavior:'smooth', block:'start'});
   const recs = pickRecs(spec, result, state.answers);
-  below.innerHTML = `<h2 class="h2">What to do with these numbers</h2>${recsHTML(recs)}${sendPanel(spec)}`;
+  below.innerHTML = `${sendPanel(spec)}<h2 class="h2">What to do with these numbers</h2>${recsHTML(recs)}`;
   wireSend(spec, result);
 }
 
