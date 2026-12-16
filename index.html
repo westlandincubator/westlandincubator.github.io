@@ -42,9 +42,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,[t
 .app{max-width:1040px;margin:0 auto;padding:0 18px 56px}
 .top{display:flex;align-items:center;gap:12px;padding:18px 0 10px}
 .top .brand{display:flex;align-items:center;gap:18px;background:#fff;border:1px solid var(--rule);padding:9px 14px;border-radius:12px}
-.top .brand img{height:36px;width:auto;display:block}
-@media(max-width:560px){.top .brand{gap:11px;padding:7px 10px}.top .brand img{height:24px}}
-.top .spacer{flex:1}
+.top .brand img{height:48px;width:auto;display:block;clip-path:inset(2%)}
+/* the landing page (no Home button showing) carries the logos at full size */
+.top:has(.back[hidden]) .brand{gap:30px;padding:14px 22px}
+.top:has(.back[hidden]) .brand img{height:72px}
+@media(max-width:720px){.top .brand{gap:11px;padding:7px 10px}.top .brand img{height:27px}
+  .top:has(.back[hidden]) .brand{gap:12px;padding:12px;width:100%;justify-content:space-between}
+  .top:has(.back[hidden]) .brand img{height:auto;min-width:0;flex:5.21 1 0}
+  .top:has(.back[hidden]) .brand img+img{flex:2.75 1 0}}
+.top .spacer{display:none}
+/* logos sit in the middle of every page; Home stays at the right edge */
+@media(min-width:721px){.top{display:grid;grid-template-columns:1fr auto 1fr}.top .brand{grid-column:2}.top .back{grid-column:3;justify-self:end}}
+@media(max-width:720px){.top{justify-content:space-between}}
 .back{background:var(--surface);border:1px solid var(--rule);border-radius:999px;padding:8px 16px;font-weight:600;font-size:14px}
 .preview{background:var(--surface-2);color:var(--ink-2);font-size:13px;padding:8px 14px;border-radius:10px;margin:4px 0 0}
 
@@ -548,7 +557,7 @@ function streetSVG(){
 let homePick = 'advisor';
 function progress(k){ const d = store(k); return !d || !d.answers || !Object.keys(d.answers).length ? '' : d.done ? 'See your results' : 'Pick up where you left off'; }
 function renderHome(){
-  const appt = apptURL('Assessment request'), ask = apptURL('General inquiry');
+  const appt = apptURL('Assessment request');
   const tools = ORDER.filter(k => SPECS[k]);
   if (homePick === 'advisor' && !appt) homePick = tools[0];
   const row = (k, i) => { const p = PLACES[k], vals = [0,0,0,0,0]; vals[i % 5] = 1;
@@ -563,8 +572,7 @@ function renderHome(){
     </section>
     <div class="street bleed" id="street">${streetSVG()}</div>
     <section class="pick" id="pick" aria-live="polite"></section>
-    <section class="all"><h2 id="tools" tabindex="-1">All self-help tools</h2>${tools.map(row).join('')}
-      <p class="note" style="margin-top:22px;color:var(--ink-2)">Your answers stay on this device until you choose to send them. We never ask for Social Security numbers, bank account numbers, or tax returns.${ask ? ` Something else on your mind? <a href="${esc(ask)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:600">Ask us a question</a>.` : ''}</p></section>`;
+    <section class="all"><h2 id="tools" tabindex="-1">All self-help tools</h2>${tools.map(row).join('')}</section>`;
   const choose = (k, byUser) => { homePick = k; const p = PLACES[k], isTool = k !== 'advisor';
     document.querySelectorAll('.lot').forEach(b => { const on = b.dataset.place === k; b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); });
     document.querySelectorAll('.say').forEach(b => b.setAttribute('aria-pressed', byUser === true && b.dataset.place === k));
